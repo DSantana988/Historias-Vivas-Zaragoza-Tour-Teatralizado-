@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tours Teatralizados Zaragoza - Reserva tu Experiencia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: linear-gradient(135deg, #f5f0e8 0%, #e8dcc8 100%);
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4 {
+            font-family: 'Cinzel', serif;
+        }
+        
+        :root {
+            --aragon-gold: #D4AF37;
+            --aragon-red: #B22222;
+            --aragon-brown: #8B4513;
+            --aragon-cream: #F5F0E8;
+        }
+        
+        /* Navegación fija */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: linear-gradient(90deg, #8B4513, #B22222);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .nav-link {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Tarjetas de tours */
+        .tour-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .tour-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+        
+        .tour-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s;
+            position: relative;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Estrellas de valoración */
+        .star-rating {
+            display: inline-flex;
+            gap: 5px;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .star {
+            color: #ddd;
+            transition: color 0.2s;
+        }
+        
+        .star.active,
+        .star:hover,
+        .star:hover ~ .star {
+            color: #D4AF37;
+        }
+        
+        /* Input personalizado */
+        .custom-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .custom-input:focus {
+            outline: none;
+            border-color: var(--aragon-gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+        
+        /* Botones */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--aragon-gold), var(--aragon-brown));
+            color: white;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--aragon-red);
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: bold;
+            border: 2px solid var(--aragon-red);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--aragon-red);
+            color: white;
+        }
+        
+        /* Panel Admin */
+        .admin-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .booking-item {
+            border-left: 4px solid var(--aragon-gold);
+            background: #f9f9f9;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .booking-item:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+        
+        /* Tabs */
+        .tab-button {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab-button.active {
+            border-bottom-color: var(--aragon-gold);
+            color: var(--aragon-gold);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .badge-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .badge-pending {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        /* Descuento */
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ef4444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .modal-content {
+                margin: 10px;
+            }
+            
+            .tour-image {
+                height: 200px;
+            }
+        }
+        
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--aragon-gold);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--aragon-brown);
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--aragon-gold);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Precio */
+        .price-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--aragon-gold);
+        }
+        
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navegación -->
+    <nav class="navbar">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <div class="text-white">
+                    <h1 class="text-2xl font-bold">🏰 Tours Zaragoza</h1>
+                </div>
+                <div class="hidden md:flex gap-4">
+                    <button class="nav-link text-white px-4 py-2 rounded" onclick="showSection('tours')">
+                        <i class="fas fa-theater-masks mr-2"></i>Tours
+                    </button>
+                    <button class="nav-link text-white px-4 py-2 rounded" onclick="showSection('reviews')">
+                        <i class="fas fa-star mr-2"></i>Reseñas
+                    </button>
+                    <button class="nav-link text-white px-4 py-2 rounded" onclick="showSection('contact')">
+                        <i class="fas fa-envelope mr-2"></i>Contacto
+                    </button>
+                    <button class="nav-link text-white px-4 py-2 rounded" onclick="showSection('admin')">
+                        <i class="fas fa-lock mr-2"></i>Admin
+                    </button>
+                </div>
+                <button class="md:hidden text-white text-2xl" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menú móvil -->
+    <div id="mobileMenu" class="hidden bg-gradient-to-r from-yellow-800 to-red-800 text-white">
+        <div class="container mx-auto px-4 py-4">
+            <button class="block w-full text-left py-3 px-4 hover:bg-white/20 rounded" onclick="showSection('tours'); toggleMobileMenu()">
+                <i class="fas fa-theater-masks mr-2"></i>Tours
+            </button>
+            <button class="block w-full text-left py-3 px-4 hover:bg-white/20 rounded" onclick="showSection('reviews'); toggleMobileMenu()">
+                <i class="fas fa-star mr-2"></i>Reseñas
+            </button>
+            <button class="block w-full text-left py-3 px-4 hover:bg-white/20 rounded" onclick="showSection('contact'); toggleMobileMenu()">
+                <i class="fas fa-envelope mr-2"></i>Contacto
+            </button>
+            <button class="block w-full text-left py-3 px-4 hover:bg-white/20 rounded" onclick="showSection('admin'); toggleMobileMenu()">
+                <i class="fas fa-lock mr-2"></i>Admin
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-r from-yellow-700 via-yellow-600 to-red-700 text-white py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4">
+                Tours Teatralizados en Zaragoza
+            </h1>
+            <p class="text-xl md:text-2xl mb-6">
+                Vive la Historia con Actores Profesionales
+            </p>
+            <p class="text-lg">
+                <i class=""></i>¡¡HISTORIAS VIVAS EN ZARAGOZA!!
+            </p>
+        </div>
+    </section>
+
+    <!-- Sección Tours -->
+    <section id="tours-section" class="py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center text-yellow-800 mb-12">
+                Nuestros Tours Teatralizados
+            </h2>
+            
+            <div id="tours-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Los tours se cargarán dinámicamente aquí -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Reseñas -->
+    <section id="reviews-section" class="py-16 bg-white/50 hidden">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center text-yellow-800 mb-8">
+                Reseñas de Nuestros Clientes
+            </h2>
+            
+            <!-- Formulario nueva reseña -->
+            <div class="max-w-2xl mx-auto mb-12 bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-bold mb-6 text-yellow-800">
+                    <i class="fas fa-star mr-2"></i>Deja tu Reseña
+                </h3>
+                <form id="reviewForm" onsubmit="submitReview(event)">
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Tu nombre</label>
+                        <input type="text" id="reviewName" class="custom-input" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Valoración</label>
+                        <div class="star-rating" id="reviewStars">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" id="reviewRating" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Tu experiencia</label>
+                        <textarea id="reviewText" class="custom-input" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full">
+                        Publicar Reseña
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Lista de reseñas -->
+            <div id="reviews-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Las reseñas se cargarán aquí -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Contacto -->
+    <section id="contact-section" class="py-16 hidden">
+        <div class="container mx-auto px-4">
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-4xl font-bold text-center text-yellow-800 mb-8">
+                    <i class="fas fa-envelope mr-2"></i>Contáctanos
+                </h2>
+                
+                <form id="contactForm" onsubmit="submitContact(event)">
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Nombre completo</label>
+                        <input type="text" id="contactName" class="custom-input" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Email</label>
+                        <input type="email" id="contactEmail" class="custom-input" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Teléfono</label>
+                        <input type="tel" id="contactPhone" class="custom-input" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Mensaje</label>
+                        <textarea id="contactMessage" class="custom-input" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full">
+                        Enviar Mensaje
+                    </button>
+                </form>
+                
+                <div class="mt-8 text-center">
+                    <p class="text-lg font-bold text-yellow-800 mb-2">Otros medios de contacto</p>
+                    <p class="mb-2">
+                        <i class="fas fa-phone mr-2 text-yellow-800"></i>
+                        <a href="tel:671878787" class="text-yellow-800 font-bold">671-87-87-87</a>
+                    </p>
+                    <p>
+                        <i class="fab fa-whatsapp mr-2 text-green-600"></i>
+                        <a href="https://wa.me/34671878787" target="_blank" class="text-green-600 font-bold">
+                            WhatsApp
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Admin -->
+    <section id="admin-section" class="py-16 hidden">
+        <div class="container mx-auto px-4">
+            <!-- Login Admin -->
+            <div id="admin-login" class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-center text-yellow-800 mb-8">
+                    <i class="fas fa-lock mr-2"></i>Panel de Administración
+                </h2>
+                <form onsubmit="adminLogin(event)">
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Usuario</label>
+                        <input type="text" id="adminUser" class="custom-input" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Contraseña</label>
+                        <input type="password" id="adminPass" class="custom-input" required>
+                    </div>
+                    <button type="submit" class="btn-primary w-full">
+                        Iniciar Sesión
+                    </button>
+                    <p class="text-xs text-gray-500 mt-4 text-center">
+                        Demo: admin / admin123
+                    </p>
+                </form>
+            </div>
+            
+            <!-- Dashboard Admin -->
+            <div id="admin-dashboard" class="hidden">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-4xl font-bold text-yellow-800">
+                        <i class="fas fa-chart-line mr-2"></i>Panel de Control
+                    </h2>
+                    <button onclick="adminLogout()" class="btn-secondary">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Cerrar Sesión
+                    </button>
+                </div>
+                
+                <!-- Tabs -->
+                <div class="bg-white rounded-lg shadow-lg mb-6">
+                    <div class="border-b flex overflow-x-auto">
+                        <button class="tab-button active" onclick="switchTab('bookings')">
+                            <i class="fas fa-calendar-check mr-2"></i>Reservas
+                        </button>
+                        <button class="tab-button" onclick="switchTab('messages')">
+                            <i class="fas fa-envelope mr-2"></i>Mensajes
+                        </button>
+                        <button class="tab-button" onclick="switchTab('stats')">
+                            <i class="fas fa-chart-pie mr-2"></i>Estadísticas
+                        </button>
+                    </div>
+                    
+                    <!-- Tab Reservas -->
+                    <div id="bookings-tab" class="tab-content active p-6">
+                        <div class="mb-4">
+                            <label class="font-bold mr-4">Filtrar por mes:</label>
+                            <select id="monthFilter" class="custom-input inline-block w-auto" onchange="filterBookings()">
+                                <option value="all">Todos</option>
+                                <option value="0">Enero</option>
+                                <option value="1">Febrero</option>
+                                <option value="2">Marzo</option>
+                                <option value="3">Abril</option>
+                                <option value="4">Mayo</option>
+                                <option value="5">Junio</option>
+                                <option value="6">Julio</option>
+                                <option value="7">Agosto</option>
+                                <option value="8">Septiembre</option>
+                                <option value="9">Octubre</option>
+                                <option value="10">Noviembre</option>
+                                <option value="11">Diciembre</option>
+                            </select>
+                        </div>
+                        <div id="bookings-list">
+                            <!-- Las reservas se cargarán aquí -->
+                        </div>
+                    </div>
+                    
+                    <!-- Tab Mensajes -->
+                    <div id="messages-tab" class="tab-content p-6">
+                        <div id="messages-list">
+                            <!-- Los mensajes se cargarán aquí -->
+                        </div>
+                    </div>
+                    
+                    <!-- Tab Estadísticas -->
+                    <div id="stats-tab" class="tab-content p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-gradient-to-br from-yellow-500 to-yellow-700 text-white p-6 rounded-lg">
+                                <div class="text-4xl mb-2"><i class="fas fa-ticket-alt"></i></div>
+                                <div class="text-3xl font-bold" id="totalBookings">0</div>
+                                <div>Total Reservas</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-green-500 to-green-700 text-white p-6 rounded-lg">
+                                <div class="text-4xl mb-2"><i class="fas fa-euro-sign"></i></div>
+                                <div class="text-3xl font-bold" id="totalRevenue">0€</div>
+                                <div>Ingresos Totales</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-blue-500 to-blue-700 text-white p-6 rounded-lg">
+                                <div class="text-4xl mb-2"><i class="fas fa-star"></i></div>
+                                <div class="text-3xl font-bold" id="avgRating">0.0</div>
+                                <div>Valoración Media</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal de Reserva -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-yellow-800" id="modalTourTitle"></h2>
+                    <button onclick="closeModal()" class="text-3xl text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <img id="modalTourImage" class="w-full h-64 object-cover rounded-lg mb-6" alt="">
+                
+                <p id="modalTourDescription" class="text-gray-700 mb-6"></p>
+                
+                <form id="bookingForm" onsubmit="submitBooking(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block font-bold mb-2">Fecha del tour</label>
+                            <input type="date" id="bookingDate" class="custom-input" required>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Hora</label>
+                            <select id="bookingTime" class="custom-input" required>
+                                <option value="">Selecciona hora</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block font-bold mb-2">Adultos</label>
+                            <input type="number" id="bookingAdults" class="custom-input" min="0" value="1" onchange="calculatePrice()" required>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Niños (50%)</label>
+                            <input type="number" id="bookingChildren" class="custom-input" min="0" value="0" onchange="calculatePrice()">
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span>Precio base:</span>
+                            <span id="basePrice" class="font-bold">0€</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2" id="discountRow" style="display: none;">
+                            <span class="text-green-600">
+                                <i class="fas fa-tag mr-1"></i>Descuento grupo (+5):
+                            </span>
+                            <span id="discountAmount" class="font-bold text-green-600">-0€</span>
+                        </div>
+                        <div class="border-t pt-2 mt-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xl font-bold">Total:</span>
+                                <span class="price-display" id="totalPrice">0€</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Nombre completo</label>
+                        <input type="text" id="bookingName" class="custom-input" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block font-bold mb-2">Email</label>
+                        <input type="email" id="bookingEmail" class="custom-input" required>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block font-bold mb-2">Teléfono</label>
+                        <input type="tel" id="bookingPhone" class="custom-input" required>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block font-bold mb-2">Método de pago</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button type="button" class="payment-method border-2 border-gray-300 p-4 rounded-lg hover:border-yellow-600 transition-all" onclick="selectPayment('stripe')">
+                                <i class="fab fa-cc-stripe text-4xl text-blue-600 mb-2"></i>
+                                <div class="font-bold">Tarjeta</div>
+                                <div class="text-xs text-gray-500">Stripe</div>
+                            </button>
+                            <button type="button" class="payment-method border-2 border-gray-300 p-4 rounded-lg hover:border-yellow-600 transition-all" onclick="selectPayment('bizum')">
+                                <div class="text-4xl mb-2">💳</div>
+                                <div class="font-bold">Bizum</div>
+                                <div class="text-xs text-gray-500">Pago móvil</div>
+                            </button>
+                        </div>
+                        <input type="hidden" id="paymentMethod" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary w-full text-lg">
+                        <i class="fas fa-lock mr-2"></i>Proceder al Pago
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-yellow-900 via-yellow-800 to-red-900 text-white py-12">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-3xl font-bold mb-4">Tours Teatralizados Zaragoza</h3>
+            <p class="text-xl mb-6">Vive la Historia, Siente Zaragoza</p>
+            <p class="text-lg mb-2">
+                <i class="fas fa-phone mr-2"></i>671-87-87-87 | Pilar Zaragoza
+            </p>
+            <p class="text-sm opacity-80 mt-8">
+                © 2024 Tours Teatralizados Zaragoza - Todos los derechos reservados
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los tours
+        const tours = [
+            {
+                id: 1,
+                title: "🎖️ Sitios de Zaragoza",
+                description: "Revive la heroica defensa de Zaragoza durante la Guerra de la Independencia. Un general napoleónico te guiará por los lugares clave de la batalla que marcó nuestra historia.",
+                price: 35,
+                image: "https://page.gensparksite.com/v1/base64_upload/fae5954f3d783a7607b3dff279bbf3ae"
+            },
+            {
+                id: 2,
+                title: "⚔️ Guerrilleros de Aragón",
+                description: "Conoce la resistencia popular aragonesa a través de un auténtico guerrillero. Historias de valentía, estrategia y supervivencia en las calles de Zaragoza.",
+                price: 30,
+                image: "https://page.gensparksite.com/v1/base64_upload/fc2efa8d6d768eae8747909265951482"
+            },
+            {
+                id: 3,
+                title: "🎭 Fiestas del Pilar",
+                description: "¡Una experiencia para toda la familia! Descubre el origen de los Cabezudos y Gigantes, símbolos de nuestras queridas Fiestas del Pilar.",
+                price: 25,
+                image: "https://page.gensparksite.com/v1/base64_upload/f1a5c736709506e6008e1e8feb97f620"
+            },
+            {
+                id: 4,
+                title: "📚 Siglo de Oro Literario",
+                description: "Viaja al Siglo de Oro español de la mano de un erudito de la época. Literatura, arte y cultura en la Zaragoza del Renacimiento.",
+                price: 32,
+                image: "https://page.gensparksite.com/v1/base64_upload/8b1537a61ff4678927fcd35d2b283af1"
+            },
+            {
+                id: 5,
+                title: "👸 Heroínas de Zaragoza",
+                description: "La legendaria Agustina de Aragón te guía por su historia. Mujeres valientes que defendieron la ciudad con honor y coraje.",
+                price: 35,
+                image: "https://page.gensparksite.com/v1/base64_upload/ff5904a0c563b5e28a4d61f82756d669"
+            },
+            {
+                id: 6,
+                title: "🔬 Ilustración y Ciencia",
+                description: "Conoce el movimiento ilustrado en Aragón. Ciencia, razón y progreso de la mano de los grandes pensadores que transformaron Zaragoza.",
+                price: 30,
+                image: "https://page.gensparksite.com/v1/base64_upload/29d75585cb0b324a0f640a9abbd9739e"
+            },
+            {
+                id: 7,
+                title: "🕌 Taifa de Saraqusta",
+                description: "Descubre la Zaragoza musulmana con un sabio de Al-Ándalus. Filosofía, matemáticas y el legado cultural de la Taifa de Saraqusta.",
+                price: 33,
+                image: "https://page.gensparksite.com/v1/base64_upload/281f9bb39625d580574e4da29f145900"
+            },
+            {
+                id: 8,
+                title: "⚽ Real Zaragoza: Recopa '95",
+                description: "Revive la noche más gloriosa del fútbol zaragozano. París 1995, la Recopa y los héroes que nos hicieron soñar.",
+                price: 28,
+                image: "https://page.gensparksite.com/v1/base64_upload/320923c4c941da94b2fe5fe027a7e444"
+            },
+            {
+                id: 9,
+                title: "🏛️ Caesaraugusta",
+                description: "Un emperador romano te guía por la antigua Caesaraugusta. Foro, teatro, termas... El esplendor de Roma en el valle del Ebro.",
+                price: 38,
+                image: "https://page.gensparksite.com/v1/base64_upload/0029eee7537a2a71387b596ef286f618"
+            },
+            {
+                id: 10,
+                title: "👑 Tradiciones Aragonesas",
+                description: "Un tour familiar por las tradiciones más arraigadas de Aragón. Gigantes, jotas y folklore de nuestra tierra. ¡Para toda la familia!",
+                price: 25,
+                image: "https://page.gensparksite.com/v1/base64_upload/b3cad5a3bcce8f6586264ccbcd31ca76"
+            }
+        ];
+        
+        // Variables globales
+        let currentTour = null;
+        let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+        let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+        let messages = JSON.parse(localStorage.getItem('messages')) || [];
+        
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTours();
+            loadReviews();
+            setupStarRating();
+            setMinDate();
+            updateStats();
+        });
+        
+        // Cargar tours
+        function loadTours() {
+            const grid = document.getElementById('tours-grid');
+            grid.innerHTML = '';
+            
+            tours.forEach(tour => {
+                const card = document.createElement('div');
+                card.className = 'tour-card';
+                card.onclick = () => openBookingModal(tour);
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img src="${tour.image}" alt="${tour.title}" class="tour-image">
+                        <div class="discount-badge">
+                            <i class="fas fa-users mr-1"></i>-10% +5 pax
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-xl font-bold mb-2">${tour.title}</h3>
+                        <p class="text-gray-600 text-sm mb-4">${tour.description.substring(0, 100)}...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-yellow-600">${tour.price}€</span>
+                            <button class="btn-primary text-sm py-2 px-4">
+                                Reservar <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        // Abrir modal de reserva
+        function openBookingModal(tour) {
+            currentTour = tour;
+            document.getElementById('modalTourTitle').textContent = tour.title;
+            document.getElementById('modalTourImage').src = tour.image;
+            document.getElementById('modalTourDescription').textContent = tour.description;
+            document.getElementById('bookingModal').classList.add('active');
+            calculatePrice();
+        }
+        
+        // Cerrar modal
+        function closeModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+            document.getElementById('bookingForm').reset();
+            currentTour = null;
+        }
+        
+        // Calcular precio
+        function calculatePrice() {
+            if (!currentTour) return;
+            
+            const adults = parseInt(document.getElementById('bookingAdults').value) || 0;
+            const children = parseInt(document.getElementById('bookingChildren').value) || 0;
+            const totalPeople = adults + children;
+            
+            const basePrice = (adults * currentTour.price) + (children * currentTour.price * 0.5);
+            let discount = 0;
+            
+            // Descuento por grupo
+            if (totalPeople > 5) {
+                discount = basePrice * 0.10;
+                document.getElementById('discountRow').style.display = 'flex';
+                document.getElementById('discountAmount').textContent = `-${discount.toFixed(2)}€`;
+            } else {
+                document.getElementById('discountRow').style.display = 'none';
+            }
+            
+            const total = basePrice - discount;
+            
+            document.getElementById('basePrice').textContent = `${basePrice.toFixed(2)}€`;
+            document.getElementById('totalPrice').textContent = `${total.toFixed(2)}€`;
+        }
+        
+        // Seleccionar método de pago
+        function selectPayment(method) {
+            document.querySelectorAll('.payment-method').forEach(btn => {
+                btn.classList.remove('border-yellow-600', 'bg-yellow-50');
+            });
+            event.target.closest('.payment-method').classList.add('border-yellow-600', 'bg-yellow-50');
+            document.getElementById('paymentMethod').value = method;
+        }
+        
+        // Enviar reserva
+        function submitBooking(event) {
+            event.preventDefault();
+            
+            const adults = parseInt(document.getElementById('bookingAdults').value);
+            const children = parseInt(document.getElementById('bookingChildren').value);
+            const totalPeople = adults + children;
+            const basePrice = (adults * currentTour.price) + (children * currentTour.price * 0.5);
+            const discount = totalPeople > 5 ? basePrice * 0.10 : 0;
+            const total = basePrice - discount;
+            
+            const booking = {
+                id: Date.now(),
+                tour: currentTour.title,
+                date: document.getElementById('bookingDate').value,
+                time: document.getElementById('bookingTime').value,
+                adults: adults,
+                children: children,
+                total: total.toFixed(2),
+                name: document.getElementById('bookingName').value,
+                email: document.getElementById('bookingEmail').value,
+                phone: document.getElementById('bookingPhone').value,
+                paymentMethod: document.getElementById('paymentMethod').value,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+            
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            
+            // Simular proceso de pago
+            alert('🎉 ¡Reserva realizada con éxito!\n\n' +
+                  `Tour: ${booking.tour}\n` +
+                  `Fecha: ${booking.date} a las ${booking.time}\n` +
+                  `Total: ${booking.total}€\n\n` +
+                  'Recibirás un email de confirmación en breve.');
+            
+            closeModal();
+            updateStats();
+        }
+        
+        // Sistema de estrellas para reseñas
+        function setupStarRating() {
+            const stars = document.querySelectorAll('#reviewStars .star');
+            let selectedRating = 0;
+            
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    selectedRating = parseInt(this.dataset.value);
+                    document.getElementById('reviewRating').value = selectedRating;
+                    
+                    stars.forEach((s, index) => {
+                        if (index < selectedRating) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseenter', function() {
+                    const value = parseInt(this.dataset.value);
+                    stars.forEach((s, index) => {
+                        if (index < value) {
+                            s.style.color = '#D4AF37';
+                        } else {
+                            s.style.color = '#ddd';
+                        }
+                    });
+                });
+            });
+            
+            document.getElementById('reviewStars').addEventListener('mouseleave', function() {
+                stars.forEach((s, index) => {
+                    if (index < selectedRating) {
+                        s.style.color = '#D4AF37';
+                    } else {
+                        s.style.color = '#ddd';
+                    }
+                });
+            });
+        }
+        
+        // Enviar reseña
+        function submitReview(event) {
+            event.preventDefault();
+            
+            const review = {
+                id: Date.now(),
+                name: document.getElementById('reviewName').value,
+                rating: parseInt(document.getElementById('reviewRating').value),
+                text: document.getElementById('reviewText').value,
+                date: new Date().toLocaleDateString('es-ES')
+            };
+            
+            reviews.unshift(review);
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+            
+            document.getElementById('reviewForm').reset();
+            document.querySelectorAll('#reviewStars .star').forEach(s => s.classList.remove('active'));
+            
+            loadReviews();
+            updateStats();
+            
+            alert('¡Gracias por tu reseña! 🌟');
+        }
+        
+        // Cargar reseñas
+        function loadReviews() {
+            const list = document.getElementById('reviews-list');
+            list.innerHTML = '';
+            
+            if (reviews.length === 0) {
+                list.innerHTML = '<p class="col-span-full text-center text-gray-500 text-lg">Aún no hay reseñas. ¡Sé el primero en dejar una!</p>';
+                return;
+            }
+            
+            reviews.forEach(review => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-6 rounded-lg shadow-lg';
+                
+                const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <h4 class="font-bold text-lg">${review.name}</h4>
+                        <span class="text-sm text-gray-500">${review.date}</span>
+                    </div>
+                    <div class="text-2xl text-yellow-500 mb-3">${stars}</div>
+                    <p class="text-gray-700">${review.text}</p>
+                `;
+                
+                list.appendChild(card);
+            });
+        }
+        
+        // Enviar formulario de contacto
+        function submitContact(event) {
+            event.preventDefault();
+            
+            const message = {
+                id: Date.now(),
+                name: document.getElementById('contactName').value,
+                email: document.getElementById('contactEmail').value,
+                phone: document.getElementById('contactPhone').value,
+                message: document.getElementById('contactMessage').value,
+                date: new Date().toISOString(),
+                status: 'unread'
+            };
+            
+            messages.push(message);
+            localStorage.setItem('messages', JSON.stringify(messages));
+            
+            document.getElementById('contactForm').reset();
+            
+            alert('✅ Mensaje enviado correctamente.\n\nNos pondremos en contacto contigo lo antes posible.');
+        }
+        
+        // Login admin
+        function adminLogin(event) {
+            event.preventDefault();
+            
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+            
+            // Credenciales demo
+            if (user === 'admin' && pass === 'admin123') {
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                loadAdminData();
+            } else {
+                alert('❌ Credenciales incorrectas');
+            }
+        }
+        
+        // Logout admin
+        function adminLogout() {
+            document.getElementById('admin-login').classList.remove('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+        }
+        
+        // Cargar datos admin
+        function loadAdminData() {
+            loadBookingsList();
+            loadMessagesList();
+            updateStats();
+        }
+        
+        // Cargar lista de reservas
+        function loadBookingsList() {
+            const list = document.getElementById('bookings-list');
+            list.innerHTML = '';
+            
+            if (bookings.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-500">No hay reservas aún.</p>';
+                return;
+            }
+            
+            const sortedBookings = [...bookings].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            sortedBookings.forEach(booking => {
+                const item = document.createElement('div');
+                item.className = 'booking-item';
+                item.dataset.month = new Date(booking.date).getMonth();
+                
+                const statusBadge = booking.status === 'pending' ? 
+                    '<span class="badge badge-pending">Pendiente</span>' :
+                    '<span class="badge badge-success">Confirmada</span>';
+                
+                item.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">${booking.tour}</h4>
+                        ${statusBadge}
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                        <div><i class="fas fa-calendar mr-1 text-yellow-600"></i> ${booking.date}</div>
+                        <div><i class="fas fa-clock mr-1 text-yellow-600"></i> ${booking.time}</div>
+                        <div><i class="fas fa-users mr-1 text-yellow-600"></i> ${booking.adults + booking.children} personas</div>
+                        <div><i class="fas fa-euro-sign mr-1 text-green-600"></i> ${booking.total}€</div>
+                    </div>
+                    <div class="mt-2 pt-2 border-t text-sm text-gray-600">
+                        <strong>${booking.name}</strong> | ${booking.email} | ${booking.phone}
+                    </div>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+        
+        // Filtrar reservas por mes
+        function filterBookings() {
+            const filter = document.getElementById('monthFilter').value;
+            const items = document.querySelectorAll('.booking-item');
+            
+            items.forEach(item => {
+                if (filter === 'all' || item.dataset.month === filter) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Cargar lista de mensajes
+        function loadMessagesList() {
+            const list = document.getElementById('messages-list');
+            list.innerHTML = '';
+            
+            if (messages.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-500">No hay mensajes aún.</p>';
+                return;
+            }
+            
+            const sortedMessages = [...messages].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedMessages.forEach(msg => {
+                const item = document.createElement('div');
+                item.className = 'booking-item';
+                
+                const statusBadge = msg.status === 'unread' ?
+                    '<span class="badge badge-pending">No leído</span>' :
+                    '<span class="badge badge-success">Leído</span>';
+                
+                item.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">${msg.name}</h4>
+                        ${statusBadge}
+                    </div>
+                    <div class="text-sm text-gray-600 mb-2">
+                        <i class="fas fa-envelope mr-1"></i> ${msg.email} | 
+                        <i class="fas fa-phone mr-1"></i> ${msg.phone}
+                    </div>
+                    <p class="text-gray-700">${msg.message}</p>
+                    <button onclick="markAsRead(${msg.id})" class="btn-secondary text-sm mt-3">
+                        Marcar como leído
+                    </button>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+        
+        // Marcar mensaje como leído
+        function markAsRead(id) {
+            const index = messages.findIndex(m => m.id === id);
+            if (index !== -1) {
+                messages[index].status = 'read';
+                localStorage.setItem('messages', JSON.stringify(messages));
+                loadMessagesList();
+            }
+        }
+        
+        // Actualizar estadísticas
+        function updateStats() {
+            document.getElementById('totalBookings').textContent = bookings.length;
+            
+            const revenue = bookings.reduce((sum, b) => sum + parseFloat(b.total), 0);
+            document.getElementById('totalRevenue').textContent = revenue.toFixed(2) + '€';
+            
+            if (reviews.length > 0) {
+                const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+                document.getElementById('avgRating').textContent = avgRating.toFixed(1);
+            }
+        }
+        
+        // Cambiar de tab en admin
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+        
+        // Mostrar sección
+        function showSection(section) {
+            document.querySelectorAll('section[id$="-section"]').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section + '-section').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+        
+        // Toggle menú móvil
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+        
+        // Establecer fecha mínima (hoy)
+        function setMinDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookingDate').setAttribute('min', today);
+        }
+        
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('bookingModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        
+        console.log('🏰 AppWeb Tours Zaragoza - Iniciada correctamente');
+    </script>
+</body>
+</html>
